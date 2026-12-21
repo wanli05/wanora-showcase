@@ -1,3 +1,128 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wanora Demo</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#263344;font:15px/1.6 system-ui,sans-serif}header{padding:16px 24px;background:white;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}main{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:85vh}aside{background:white;padding:20px;border-right:1px solid #ddd}aside button{display:block;width:100%;text-align:left;margin:8px 0}button,input,textarea,select{font:inherit;border:1px solid #ccd4dd;border-radius:7px;padding:9px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#e1eee9}article{padding:25px;min-width:0}.board{display:grid;grid-template-columns:repeat(6,minmax(155px,1fr));gap:12px;overflow:auto}.lane{background:#e9edf0;border-radius:10px;padding:12px;min-height:220px}.card{background:white;border:1px solid #d8e0e5;border-radius:9px;padding:12px;margin:10px 0}.card select{width:100%}.panel{background:white;border:1px solid #d8e0e5;padding:20px;border-radius:12px;margin:12px 0}label{display:block;margin:12px 0}textarea,input{width:100%}textarea{min-height:90px}.chat{background:#e8f2ed;padding:15px;border-radius:10px;margin:10px 0}.muted{color:#64748b;font-size:13px}@media(max-width:700px){main{display:block}aside{display:flex;overflow:auto;gap:6px;padding:8px}aside button{width:auto;white-space:nowrap}article{padding:12px}}</style><header><strong>WANORA / Demo</strong><span class="muted">再現版・架空データ・サーバー接続なし</span><a href="./">← Showcase</a></header><main><aside id="nav"></aside><article id="view"></article></main><script>
-const pages=["マイキャリア","応募管理","面接準備","日程管理","Career Agent"];const stages=["検討中","応募済","書類選考","一次面接","最終面接","結果"];let apps=[{name:"サンプル株式会社 A",role:"Web Engineer",stage:1},{name:"サンプル株式会社 B",role:"Cloud Engineer",stage:3},{name:"サンプル株式会社 C",role:"Full-stack Engineer",stage:4}];let profile={summary:"Webアプリケーション開発と業務改善に取り組んでいます。",skills:"TypeScript, SQL, React",project:"在庫管理システムの改善",goal:"フルスタックエンジニア"};let questions=["自己紹介","自己PR","転職理由","志望動機","キャリアプラン","成功・失敗経験","逆質問"];let answers={},events=[{date:"2027-01-12",name:"サンプル株式会社 B",title:"一次面接"}],messages=[],page=1;const el=(tag,t)=>{let n=document.createElement(tag);n.textContent=t||"";return n};function button(t,f){let b=el("button",t);b.onclick=f;return b}function field(label,value,fn){let l=el("label",label),a=el("textarea");a.value=value||"";a.oninput=()=>fn(a.value);l.append(a);return l}function render(){let nav=document.getElementById("nav"),v=document.getElementById("view");nav.replaceChildren();pages.forEach((p,i)=>{let b=button(p,()=>{page=i;render()});if(i===page)b.className="active";nav.append(b)});v.replaceChildren(el("h1",pages[page]),el("p","この画面は公開用の再現デモです。変更はページ内のみ保持されます。"));if(page===0){let p=el("div");p.className="panel";[["職務要約","summary"],["スキル","skills"],["プロジェクト経験","project"],["キャリア目標","goal"]].forEach(([l,k])=>p.append(field(l,profile[k],x=>profile[k]=x)));v.append(p)}if(page===1){let name=el("input");name.placeholder="企業名";let role=el("input");role.placeholder="職種";let p=el("div");p.className="panel";p.append(name,role,button("応募を追加",()=>{if(name.value.trim()){apps.push({name:name.value,role:role.value,stage:0});render()}}));v.append(p);let board=el("div");board.className="board";stages.forEach((stage,i)=>{let lane=el("div");lane.className="lane";lane.append(el("strong",stage+" · "+apps.filter(a=>a.stage===i).length));apps.filter(a=>a.stage===i).forEach(a=>{let c=el("div");c.className="card";let sel=el("select");stages.forEach((s,j)=>{let o=el("option",s);o.value=j;sel.append(o)});sel.value=a.stage;sel.onchange=()=>{a.stage=Number(sel.value);render()};c.append(el("strong",a.name),el("p",a.role),sel);lane.append(c)});board.append(lane)});v.append(board)}if(page===2){let sel=el("select");apps.forEach((a,i)=>{let o=el("option",a.name);o.value=i;sel.append(o)});let area=el("div");function prep(){area.replaceChildren();questions.forEach((q,i)=>{let key=sel.value+":"+i,p=el("div");p.className="panel";p.append(field(q,answers[key],x=>answers[key]=x),button("回答例を挿入（Mock）",()=>{answers[key]="応募先の要件と自身の経験を結びつけ、具体的な事例と成果を説明します。";prep()}));area.append(p)})}sel.onchange=prep;v.append(sel,area);prep()}if(page===3){let d=el("input");d.type="date";let n=el("input");n.placeholder="企業名";let t=el("input");t.placeholder="予定";v.append(d,n,t,button("予定を追加",()=>{if(d.value&&n.value){events.push({date:d.value,name:n.value,title:t.value});render()}}));events.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{let p=el("div",e.date+" · "+e.name+" · "+e.title);p.className="panel";v.append(p)})}if(page===4){v.append(el("p","Mock AI：外部モデルを呼び出さない固定応答のデモです。"));messages.forEach(m=>{let p=el("div",m);p.className="chat";v.append(p)});let a=el("textarea");a.placeholder="面接準備について相談する";v.append(a,button("送信",()=>{if(a.value.trim()){messages.push("You: "+a.value,"Mock AI: 応募先の求人要件と職務経験を比較し、具体的な成果を整理しましょう。");render()}}),button("会話をリセット",()=>{messages=[];render()}))}}render();
-</script></html>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wanora Demo</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#263344;font:15px/1.6 system-ui,sans-serif}header{padding:16px 24px;background:white;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}main{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:85vh}aside{background:white;padding:20px;border-right:1px solid #ddd}aside button{display:block;width:100%;text-align:left;margin:8px 0}button,input,textarea,select{font:inherit;border:1px solid #ccd4dd;border-radius:7px;padding:9px;background:white;color:inherit}button{cursor:pointer}button:hover,button.active{background:#e1eee9}article{padding:25px;min-width:0}.board{display:grid;grid-template-columns:repeat(6,minmax(155px,1fr));gap:12px;overflow:auto}.lane{background:#e9edf0;border-radius:10px;padding:12px;min-height:220px}.card{background:white;border:1px solid #d8e0e5;border-radius:9px;padding:12px;margin:10px 0}.card select{width:100%}.panel{background:white;border:1px solid #d8e0e5;padding:20px;border-radius:12px;margin:12px 0}label{display:block;margin:12px 0}textarea,input{width:100%}textarea{min-height:90px}.chat{background:#e8f2ed;padding:15px;border-radius:10px;margin:10px 0}.muted{color:#64748b;font-size:13px}@media(max-width:700px){main{display:block}aside{display:flex;overflow:auto;gap:6px;padding:8px}aside button{width:auto;white-space:nowrap}article{padding:12px}}.app-shell {
+  --app-teal: #0d6b63;
+  --app-teal-deep: #084f49;
+  --app-teal-soft: #e3efe9;
+  --app-ink: #1c2b2a;
+  --app-muted: #6a7a76;
+  --app-line: #d5ddd8;
+  --app-card: #fffdf8;
+  --app-rail: 232px;
+  --app-rail-collapsed: 72px;
+  display: flex;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 12% -10%, #dfeae4 0%, transparent 55%),
+    linear-gradient(180deg, #f4f2ec 0%, #ebe8e0 100%);
+  color: var(--app-ink);
+}
+.app-shell[data-nav-collapsed="true"] {
+  --app-rail: var(--app-rail-collapsed);
+}
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  z-index: 40;
+  width: var(--app-rail);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  background: rgba(255, 253, 248, 0.92);
+  border-right: 1px solid var(--app-line);
+  transition: width 0.18s ease;
+}
+.app-sidebar-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px 8px;
+}
+.app-sidebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  text-decoration: none;
+  color: var(--app-teal-deep);
+  font-family: var(--font-newsreader), Newsreader, Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+.app-sidebar-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--app-teal);
+  color: #fff;
+  font-family: var(--font-noto-sans-jp), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.app-sidebar-collapse {
+  border: 0;
+  background: transparent;
+  color: var(--app-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.app-sidebar-collapse:hover {
+  background: var(--app-teal-soft);
+  color: var(--app-teal-deep);
+}
+.app-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+}
+.app-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #3d4f4c;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+}
+.app-sidebar-link:hover {
+  background: rgba(227, 239, 233, 0.7);
+  color: var(--app-teal-deep);
+}
+.app-sidebar-link[data-active="true"] {
+  background: var(--app-teal-soft);
+  color: var(--app-teal-deep);
+  box-shadow: inset 3px 0 0 var(--app-teal);
+}
+.app-sidebar-link svg {
+  flex-shrink: 0;
+}
+.app-sidebar[data-collapsed="true"] .app-sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+.app-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-line);
+}
+body{background:#ebe8e0;color:#1c2b2a;font-family:"Noto Sans JP","Yu Gothic",sans-serif}header{background:#fffdf8;color:#084f49}main.app-shell{display:flex}article{flex:1;padding:24px 32px}aside.app-sidebar{flex-shrink:0}aside button.app-sidebar-link{border:0;background:transparent;margin:0;width:100%}aside button.active{background:#e3efe9;box-shadow:inset 3px 0 #0d6b63;color:#084f49}h1,h2,h3{color:#084f49}.panel,.card{background:#fffdf8;border-color:#d5ddd8}.lane{background:#f9f8f3;border:1px solid #d5ddd8}.board{grid-template-columns:repeat(6,minmax(140px,1fr))}button{color:#084f49}button:hover{background:#e3efe9}.career-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d5ddd8;padding:8px;background:#f4f2ec}.career-tabs button{border:0}.snapshot{background:#0d6b63;color:white;border-radius:12px;padding:20px}.profile-grid{display:grid;grid-template-columns:3fr 1fr;gap:16px}.ai-launch{position:fixed;right:22px;bottom:22px;background:#0d6b63;color:white;border:0;z-index:60}.ai-drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:#fffdf8;z-index:70;box-shadow:-10px 0 40px #0003;overflow:auto;padding:20px}.ai-drawer h2{background:#084f49;color:white;margin:-20px -20px 20px;padding:20px}@media(max-width:700px){main.app-shell{display:block}aside.app-sidebar{position:static;width:100%;height:auto;display:flex}aside.app-sidebar .app-sidebar-nav{flex-direction:row;overflow:auto}aside.app-sidebar button.app-sidebar-link{width:auto}article{padding:12px}.profile-grid{grid-template-columns:1fr}}</style><header><strong>WANORA / Demo</strong><span class="muted">再現版・架空データ・サーバー接続なし</span><a href="./">← Showcase</a></header><main class="app-shell"><aside id="nav" class="app-sidebar"></aside><article id="view"></article></main><script>
+const pages=["マイキャリア","応募進捗","面接準備","日程管理","Career Agent","アカウント・プラン","ホーム"];const stages=["書類選考","適性検査","一次面接","二次面接","最終面接","内定"];let apps=[{name:"サンプル株式会社 A",role:"Web Engineer",stage:1},{name:"サンプル株式会社 B",role:"Cloud Engineer",stage:3},{name:"サンプル株式会社 C",role:"Full-stack Engineer",stage:4}];let profile={summary:"Webアプリケーション開発と業務改善に取り組んでいます。",skills:"TypeScript, SQL, React",project:"在庫管理システムの改善",goal:"フルスタックエンジニア"};let questions=["自己紹介","自己PR","転職理由","志望動機","キャリアプラン","成功・失敗経験","逆質問"];let answers={},events=[{date:"2027-01-12",name:"サンプル株式会社 B",title:"一次面接"}],messages=[],page=0;let careerTab=0;const careerTabs=["プロフィール","職歴","プロジェクト","スキルと成長","キャリア目標","タイムライン","書類出力"];const el=(tag,t)=>{let n=document.createElement(tag);n.textContent=t||"";return n};function button(t,f){let b=el("button",t);b.onclick=f;return b}function field(label,value,fn){let l=el("label",label),a=el("textarea");a.value=value||"";a.oninput=()=>fn(a.value);l.append(a);return l}function render(){let nav=document.getElementById("nav"),v=document.getElementById("view");nav.replaceChildren();let brand=el("div","W  Wanora");brand.className="app-sidebar-brand";nav.append(brand);pages.forEach((p,i)=>{let b=button(p,()=>{page=i;render()});b.className="app-sidebar-link"+(i===page?" active":"");nav.append(b)});v.replaceChildren(el("h1",pages[page]),el("p","この画面は公開用の再現デモです。変更はページ内のみ保持されます。"));if(page===0){let tabs=el("div");tabs.className="career-tabs";careerTabs.forEach((t,i)=>tabs.append(button(t,()=>{careerTab=i;render()})));v.append(tabs);let p=el("div");p.className="panel";if(careerTab===0){let g=el("div");g.className="profile-grid";let info=el("div");info.append(el("h2","デモユーザー"),el("p","Webエンジニア · サンプルプロフィール"),field("自己PR",profile.summary,x=>profile.summary=x));let snap=el("div","いまのスナップショット ｜ プロジェクト 3 ｜ スキル 8");snap.className="snapshot";g.append(info,snap);p.append(g,el("h3","基本情報"),el("p","氏名：デモユーザー　｜　すべて架空の情報"));}else if(careerTab===6){p.append(el("h3","書類出力"),el("p","履歴書・職務経歴書（サンプルプレビュー）"),button("プレビュー",()=>{p.append(el("pre","デモユーザー\\n"+profile.summary))}));}else{let k=["summary","work","project","skills","goal","timeline"][careerTab];p.append(field(careerTabs[careerTab],profile[k],x=>profile[k]=x));}v.append(p)}if(page===1){let name=el("input");name.placeholder="企業名";let role=el("input");role.placeholder="職種";let p=el("div");p.className="panel";p.append(name,role,button("応募を追加",()=>{if(name.value.trim()){apps.push({name:name.value,role:role.value,stage:0});render()}}));v.append(p);let board=el("div");board.className="board";stages.forEach((stage,i)=>{let lane=el("div");lane.className="lane";lane.append(el("strong",stage+" · "+apps.filter(a=>a.stage===i).length));apps.filter(a=>a.stage===i).forEach(a=>{let c=el("div");c.className="card";let sel=el("select");stages.forEach((s,j)=>{let o=el("option",s);o.value=j;sel.append(o)});sel.value=a.stage;sel.onchange=()=>{a.stage=Number(sel.value);render()};c.append(el("strong",a.name),el("p",a.role),sel);lane.append(c)});board.append(lane)});v.append(board)}if(page===2){let sel=el("select");apps.forEach((a,i)=>{let o=el("option",a.name);o.value=i;sel.append(o)});let area=el("div");function prep(){area.replaceChildren();questions.forEach((q,i)=>{let key=sel.value+":"+i,p=el("div");p.className="panel";p.append(field(q,answers[key],x=>answers[key]=x),button("回答例を挿入（Mock）",()=>{answers[key]="応募先の要件と自身の経験を結びつけ、具体的な事例と成果を説明します。";prep()}));area.append(p)})}sel.onchange=prep;v.append(sel,area);prep()}if(page===3){let d=el("input");d.type="date";let n=el("input");n.placeholder="企業名";let t=el("input");t.placeholder="予定";v.append(d,n,t,button("予定を追加",()=>{if(d.value&&n.value){events.push({date:d.value,name:n.value,title:t.value});render()}}));events.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{let p=el("div",e.date+" · "+e.name+" · "+e.title);p.className="panel";v.append(p)})}if(page===5){let p=el("div");p.className="panel";p.append(el("h2","本日のAI利用状況"),el("p","あと 15 回 ｜ トークン残量 86%（架空）"),el("h3","アカウント情報"),el("p","デモユーザー · demo@example.invalid"));v.append(p)}if(page===6){v.append(button("マイキャリア",()=>{page=0;render()}),button("応募進捗",()=>{page=1;render()}))}if(page===4){v.append(el("p","Mock AI：外部モデルを呼び出さない固定応答のデモです。"));messages.forEach(m=>{let p=el("div",m);p.className="chat";v.append(p)});let a=el("textarea");a.placeholder="面接準備について相談する";v.append(a,button("送信",()=>{if(a.value.trim()){messages.push("You: "+a.value,"Mock AI: 応募先の求人要件と職務経験を比較し、具体的な成果を整理しましょう。");render()}}),button("会話をリセット",()=>{messages=[];render()}))}}render();
+</script><button class="ai-launch" onclick="page=4;render()">AI</button></html>
